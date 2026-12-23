@@ -1,6 +1,6 @@
 # Expense Manager API
 
-A RESTful backend for tracking personal expenses, built with **Spring Boot 4**, **Java 25** and **PostgreSQL**. It supports full CRUD on expenses, filtering by category and date range, and a monthly spending summary broken down by category.
+An **AI-powered** backend for tracking personal expenses, built with **Spring Boot 4**, **Java 25**, **PostgreSQL**, **Spring AI** and **Claude**. It auto-categorises expenses, answers spending questions in chat, reads receipts, exposes its data over MCP, and supports full CRUD, filtering and monthly summaries.
 
 > Built as a learning project to practise clean layered architecture, validation, error handling and JPA query design in a modern Spring stack.
 
@@ -13,12 +13,34 @@ A RESTful backend for tracking personal expenses, built with **Spring Boot 4**, 
 - Consistent error format using **RFC 7807 Problem Details**
 - Money stored as `BigDecimal` (`NUMERIC(12,2)`), never floating point
 
+## AI Features
+
+| Feature | What it does | AI skills involved |
+|---|---|---|
+| **Auto-categorisation** | Claude picks the category from the expense description | LLM integration, prompt engineering, structured output |
+| **Prompt evaluation** | Measures categorisation accuracy on a labelled set of expenses, per prompt and model | LLM evaluation |
+| **Expense chatbot** | Answers questions such as "How much did I spend on food last month?" from live data | Tool calling, conversation memory, streaming |
+| **MCP server** | Lets Claude Desktop and Claude Code query and add expenses | Model Context Protocol |
+| **Natural-language entry** | Turns "Paid 450 for an Uber yesterday" into a draft expense | Information extraction |
+| **Receipt scanning** | Turns a photo of a receipt into a draft expense | Multimodal (vision) AI |
+| **Monthly insights** | Explains spending trends and unusual expenses on a schedule | AI automation |
+
+### Design principles
+
+- **The database does the maths.** Totals come from SQL and Java; the model interprets and explains them.
+- **Tool calling rather than RAG.** Expense data is structured, so exact queries beat similarity search.
+- **Graceful degradation.** If the model fails or times out, an expense is still saved, as `OTHER`.
+- **Human in the loop.** Drafts and data changes proposed by the AI need confirmation.
+- **Untrusted input.** Descriptions and receipts are treated as possible prompt injection.
+- **Testable and affordable.** The model is mocked in tests, and tokens and latency are logged.
+
 ## Tech Stack
 
 | Area | Technology |
 |---|---|
 | Language | Java 25 |
 | Framework | Spring Boot 4.0.0 (Spring MVC) |
+| AI | Spring AI, Claude API, Model Context Protocol |
 | Persistence | Spring Data JPA / Hibernate |
 | Database | PostgreSQL |
 | Validation | Jakarta Bean Validation |
@@ -172,7 +194,6 @@ src/main/java/org/example/expensemanager/
 - [ ] Automated tests (unit tests for the service layer, integration tests for the API)
 - [ ] Database migrations with Flyway (replacing Hibernate `ddl-auto=update`)
 - [ ] Authentication and per-user expenses
-- [ ] AI-powered automatic expense categorisation using Spring AI and an LLM
 - [ ] Auto-capture of UPI transactions
 - [ ] Containerisation and CI pipeline
 
